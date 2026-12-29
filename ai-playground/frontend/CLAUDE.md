@@ -6,6 +6,9 @@ Only rewrite the trusted local development origin. Keep all keys server-side.
 
 ## Code map
 
+- `src/App.tsx` wraps lazy pages in a resettable error boundary. Keep
+  navigation usable after a Reader page fails. Reload must fetch a fresh
+  bundle. See `e2e/page-load.spec.ts` for interrupted imports.
 - `src/services/api.ts` maps HTTP calls to `src/types/wire.ts`. Keep UI-only
   types in `types/lab.ts`. `services/documents.ts` renders original files.
   The backend supplies the text used by the reader.
@@ -38,5 +41,6 @@ After the backend environment exists, `npx playwright install chromium` and
 `npm run test:e2e` build and exercise the actual API offline. `npm run build`
 writes exclusively to the ignored Python package static directory.
 
-Auto Apply is isolated in `src/auto/`. Read its CLAUDE.md. Its browser tests
+Read `e2e/CLAUDE.md` before changing browser checks. Auto Apply is
+isolated in `src/auto/`. Read its CLAUDE.md. Its browser tests
 require the local engine and Python Chromium in ../../docs/auto-apply.md.
