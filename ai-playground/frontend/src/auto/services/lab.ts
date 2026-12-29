@@ -23,6 +23,17 @@ export async function api<T>(path: string, method = "GET", body?: unknown): Prom
 let catalog: TestBundle = { applicants: [], applications: [], keys: {} }
 export let MODELS: Model[] = []
 export let DEFAULT_CONFIGS: Config[] = []
+// A user can compare the same model with several settings. Keep its
+// columns distinguishable, including from the built-in baseline.
+export function distinctLabel(name: string, configs: Config[]) {
+  const taken = new Set(["Rules only", ...configs.map((c) => c.label.trim())])
+  const base = name.trim()
+  if (!taken.has(base)) return base
+  let copy = base + " · copy"
+  for (let n = 2; taken.has(copy); n++) copy = base + " · copy " + n
+  return copy
+}
+
 export async function loadCases() {
   const [info, keys] = await Promise.all([
     api<
@@ -35,15 +46,18 @@ export async function loadCases() {
   ])
   catalog = { ...info, keys }
   MODELS = info.models.filter((x) => x.configured).map((x) => ({ id: x.id, name: x.model, provider: x.id }))
-  DEFAULT_CONFIGS = MODELS.slice(0, 2).map((m, i) => ({
-    id: "config" + i,
-    label: m.name,
-    model: m.id,
-    maxTokens: 2048,
-    temperature: info.defaults.temperature ?? 0,
-    timeout: info.defaults.timeout ?? 30,
-    retries: 0,
-  }))
+  DEFAULT_CONFIGS = []
+  MODELS.slice(0, 2).forEach((m, i) =>
+    DEFAULT_CONFIGS.push({
+      id: "config" + i,
+      label: distinctLabel(m.name, DEFAULT_CONFIGS),
+      model: m.id,
+      maxTokens: 2048,
+      temperature: info.defaults.temperature ?? 0,
+      timeout: info.defaults.timeout ?? 30,
+      retries: 0,
+    }),
+  )
   return catalog
 }
 export const listCases = () => catalog.applications

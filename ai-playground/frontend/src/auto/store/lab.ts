@@ -57,7 +57,7 @@ export type Lab = State & Actions
 
 import { toast } from "sonner"
 import { create } from "zustand"
-import { api, loadCases, batches, MODELS, DEFAULT_CONFIGS, getCase } from "../services/lab"
+import { api, loadCases, batches, distinctLabel, MODELS, DEFAULT_CONFIGS, getCase } from "../services/lab"
 import type { Config, Experiment, Run, TestBundle } from "../types"
 
 export const modelName = (id: string) => MODELS.find((m) => m.id === id)?.name ?? id
@@ -199,7 +199,7 @@ export const useLab = create<Lab>((set, get) => ({
         {
           ...c,
           id: crypto.randomUUID(),
-          label: s.configs.some((x) => x.label === c.label) ? c.label + " · copy" : c.label,
+          label: distinctLabel(c.label, s.configs),
         },
       ],
     })),

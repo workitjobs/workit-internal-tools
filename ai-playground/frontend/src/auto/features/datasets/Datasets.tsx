@@ -43,9 +43,11 @@ export default function Datasets() {
                 (!configs.length && !withRules)
               }
               title={
-                configs.length < 2
-                  ? "Pick two configurations in the Playground first"
-                  : configs.map((c) => c.label).join(", ")
+                !configs.length && withRules
+                  ? "Run the selected applications with rules only"
+                  : configs.length < 2
+                    ? "Pick two configurations in the Playground first"
+                    : configs.map((c) => c.label).join(", ")
               }
               onClick={() => startExperiment(chosen.map((c) => c.id))}
             >

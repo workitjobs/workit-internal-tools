@@ -49,6 +49,8 @@ export function parseBundle(
   const seen = new Set(known.applications)
   apps.forEach((a, i) => {
     const at = `applications[${i}]`
+    if ("navigationRows" in a)
+      errors.push(`${at}.navigationRows is calculated by the server. Remove it from the import.`)
     for (const k of ["id", "company", "role", "layout", "applicantId"]) str(a, k, at)
     if (!["Easy", "Medium", "Hard"].includes(a.difficulty as string))
       errors.push(`${at}.difficulty must be Easy, Medium or Hard`)

@@ -12,9 +12,16 @@ import { Input } from "@/components/ui/input"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Slider } from "@/components/ui/slider"
-import { DEFAULT_CONFIGS, MODELS } from "@/auto/services/lab"
 import { fmtInt } from "@/lib/format"
-import { getApplicant, getCase, getKey, listCases } from "@/auto/services/lab"
+import {
+  DEFAULT_CONFIGS,
+  MODELS,
+  distinctLabel,
+  getApplicant,
+  getCase,
+  getKey,
+  listCases,
+} from "@/auto/services/lab"
 import { isRunning, modelName, useLab, useRun } from "@/auto/store/lab"
 import type { Config } from "@/auto/types"
 
@@ -127,10 +134,22 @@ function Pick({
 
 function ConfigChip({ config: c }: { config: Config }) {
   const { setConfig, removeConfig, addConfig, configs } = useLab()
-  const clash = configs.some((x) => x.id !== c.id && x.label.trim() === c.label.trim())
+  const labelFor = (name: string) =>
+    distinctLabel(
+      name.trim() || modelName(c.model),
+      configs.filter((x) => x.id !== c.id),
+    )
+  const finishLabel = () => {
+    const label = labelFor(c.label)
+    if (label !== c.label) setConfig(c.id, { label })
+  }
   return (
     <span className="inline-flex h-7 items-center rounded-md border text-xs">
-      <Popover>
+      <Popover
+        onOpenChange={(open) => {
+          if (!open) finishLabel()
+        }}
+      >
         <PopoverTrigger className="flex h-full items-center gap-1 rounded-l-md pr-1 pl-2 whitespace-nowrap outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring">
           {c.label || "Untitled"}
           <ChevronDown className="size-3 text-muted-foreground" />
@@ -141,12 +160,7 @@ function ConfigChip({ config: c }: { config: Config }) {
               aria-label="Label"
               value={c.label}
               onChange={(e) => setConfig(c.id, { label: e.target.value })}
-              onBlur={() =>
-                (!c.label.trim() || clash) &&
-                setConfig(c.id, {
-                  label: `${modelName(c.model)} · ${fmtInt(c.maxTokens)}${clash ? ` · ${c.id.slice(0, 3)}` : ""}`,
-                })
-              }
+              onBlur={finishLabel}
               className="h-7 text-xs"
             />
           </Line>
@@ -157,10 +171,10 @@ function ConfigChip({ config: c }: { config: Config }) {
               options={MODELS.map((m) => [m.id, m.name])}
               onChange={(v) => {
                 // A label the person did not write follows the model
-                const auto = c.label.startsWith(modelName(c.model))
+                const auto = c.label === modelName(c.model) || c.label.startsWith(modelName(c.model) + " · ")
                 setConfig(c.id, {
                   model: v as Config["model"],
-                  ...(auto && { label: c.label.replace(modelName(c.model), modelName(v)) }),
+                  ...(auto && { label: labelFor(c.label.replace(modelName(c.model), modelName(v))) }),
                 })
               }}
             />
@@ -187,7 +201,7 @@ function ConfigChip({ config: c }: { config: Config }) {
               onChange={(v) =>
                 setConfig(c.id, {
                   maxTokens: +v,
-                  label: c.label.replace(`· ${fmtInt(c.maxTokens)}`, `· ${fmtInt(+v)}`),
+                  label: labelFor(c.label.replace(`· ${fmtInt(c.maxTokens)}`, `· ${fmtInt(+v)}`)),
                 })
               }
             />
