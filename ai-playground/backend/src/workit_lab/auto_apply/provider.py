@@ -28,43 +28,52 @@ def evidence(person, app, field=None):
     )
 
 
-_SENTENCE_START = re.compile(r"(?:^|[.!?]\s+|\n)\s*(?P<word>[A-Z][a-z]+)\b")
+_CLAUSE_START = re.compile(r"(?:^|[.!?,;:\n])\s*(?P<word>[A-Z][a-z]+)\b")
 _OPENERS = {
+    "After",
     "An",
+    "As",
     "At",
+    "Before",
+    "Built",
     "By",
     "During",
     "For",
     "From",
+    "However",
     "In",
+    "It",
     "My",
     "On",
     "Our",
+    "Since",
+    "That",
     "The",
+    "Then",
     "These",
     "They",
     "This",
+    "To",
     "We",
+    "When",
+    "While",
     "With",
 }
 
 
 def checks(text, facts, posting=()):
     # A literal reference is a review aid, not a judgment about the claim.
-    starts = {m.start("word") for m in _SENTENCE_START.finditer(text)}
+    # Strip only known openers. A new sentence can start with a name.
+    openers = {m.start("word") for m in _CLAUSE_START.finditer(text) if m["word"] in _OPENERS}
     claims = []
     for match in re.finditer(
         r"\b(?:\d+(?:[.,]\d+)*(?:st|nd|rd|th)?%?|[A-Z][\w-]+(?: [A-Z][\w-]+)*|first place)\b", text
     ):
         token = match.group()
-        sentence_word = False
-        if match.start() in starts:
-            first, _, rest = token.partition(" ")
-            if first in _OPENERS:
-                token = rest
+        if match.start() in openers:
+            token = token.partition(" ")[2]
             if not token:
                 continue
-            sentence_word = not rest and token.isalpha()
         literal = re.compile(r"(?<!\w)" + re.escape(token) + r"(?!\w)", re.I)
         source = next(
             (f.id for f in facts if literal.search(f.value) or literal.search(f.label)), None
@@ -73,7 +82,7 @@ def checks(text, facts, posting=()):
             claims.append(dict(quote=token, source=source))
         elif not token[0].isdigit() and any(literal.search(line) for line in posting):
             claims.append(dict(quote=token, posting=True))
-        elif not sentence_word:
+        else:
             claims.append(dict(quote=token, problem="No literal match. Check the evidence."))
     return claims
 

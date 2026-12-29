@@ -12,6 +12,24 @@ from workit_lab.cases import LabInputError
 
 
 class EvidenceTest(unittest.TestCase):
+    def test_unmatched_single_name_is_reviewed_in_every_position(self):
+        for text in ("Google hired me.", "I built it. Google hired me.", "I worked at Google."):
+            with self.subTest(text=text):
+                claims = checks(text, [])
+                self.assertEqual([c["quote"] for c in claims if c.get("problem")], ["Google"])
+                self.assertEqual(checks(text, [], ["Google"]), [dict(quote="Google", posting=True)])
+
+    def test_clause_openers_leave_the_following_name_intact(self):
+        club = Fact(id="club", label="Pinecrest Robotics Club", value="Built a robot.")
+        for opener in ("After", "Before", "When", "While", "As", "Since", "Then", "However"):
+            with self.subTest(opener=opener):
+                self.assertEqual(
+                    checks(f"{opener} Pinecrest Robotics Club I improved it.", [club]),
+                    [dict(quote=club.label, source=club.id)],
+                )
+        self.assertEqual(checks("When I left, Then we won. However, we kept practicing.", []), [])
+        self.assertEqual(checks("Before Google hired me.", [club])[0]["quote"], "Google")
+
     def test_draft_can_cite_fact_label_and_value(self):
         club = Fact(id="club", label="Pinecrest Robotics Club", value="Placed 3rd of 14 teams.")
         claims = checks("I joined Pinecrest Robotics Club and placed 3rd of 14 teams.", [club])
@@ -258,6 +276,11 @@ class ApplyTest(unittest.IsolatedAsyncioTestCase):
         s.buttons = s.buttons[1:]
         s.fields[0].control = "search"
         s.fields[0].options = ["Machines", "Other"]
+        # A lone forward button has no scored navigation choice.
+        key = bundle()["keys"]["a"]
+        del key["first:next"]
+        key["q"]["value"] = "Machines"
+        self.lab.add_key("a", key, replace=True)
         run = self.lab.runs[self.lab.start(["a"], paused=True)["ids"][0]]
         self.lab.control(run["id"], "step")
         async with asyncio.timeout(10):
@@ -270,7 +293,10 @@ class ApplyTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result["rows"]["q"]["page"], "Machines")
         self.assertEqual(result["rows"]["first:next"]["refused"], "Continue")
         self.assertFalse(self.sent)
-        self.assertEqual(self.lab.scores(run["id"])["rules"]["decisions"]["total"], 0)
+        score = self.lab.scores(run["id"])["rules"]
+        self.assertEqual(score["critical"], 1)
+        self.assertEqual(score["fields"]["total"], 2)
+        self.assertEqual(score["decisions"]["total"], 0)
 
     async def test_failed_retry_and_no_key(self):
         configs = [dict(id=x, label=x, model="offline") for x in ("one", "two")]
