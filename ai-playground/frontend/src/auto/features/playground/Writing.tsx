@@ -2,28 +2,10 @@ import { useState } from "react"
 import { Segmented, TONE, ToneIcon } from "@/auto/components/lab/bits"
 import { cn } from "@/lib/utils"
 import { getApplicant } from "@/auto/services/lab"
-import { allFacts, factOf } from "@/auto/lib/fields"
+import { allFacts, draftParts, factOf } from "@/auto/lib/fields"
 import { useLab } from "@/auto/store/lab"
 import type { Claim } from "@/auto/types"
 import type { Comparison } from "./useColumns"
-
-/** The draft, cut at its claims, so each can be marked and opened. */
-export function draftParts(text: string, claims: Claim[]): { text: string; claim?: Claim }[] {
-  const found = claims
-    .map((claim) => ({ claim, at: text.indexOf(claim.quote) }))
-    .filter((c) => c.at >= 0)
-    .sort((a, b) => a.at - b.at)
-  const out: { text: string; claim?: Claim }[] = []
-  let from = 0
-  for (const { claim, at } of found) {
-    if (at < from) continue
-    if (at > from) out.push({ text: text.slice(from, at) })
-    out.push({ text: claim.quote, claim })
-    from = at + claim.quote.length
-  }
-  if (from < text.length) out.push({ text: text.slice(from) })
-  return out
-}
 
 export function Draft({
   text,

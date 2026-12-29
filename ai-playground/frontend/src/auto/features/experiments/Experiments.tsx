@@ -226,7 +226,12 @@ export default function Experiments() {
           <tbody>
             {e.caseIds.map((id) => {
               const app = getCase(id)
-              const rows = rowsOf(app, getKey(id))
+              const key = getKey(id)
+              const rows = rowsOf(
+                app,
+                key,
+                e.configs.map((c) => getColumn(e, id, c).result),
+              )
               return (
                 <tr key={id} className="align-top">
                   <th
@@ -260,7 +265,7 @@ export default function Experiments() {
                       )
                     const problems = rows.flatMap((r) => {
                       const got = x.col.rows[r.id]
-                      const v = got && judge(got, r.expected, r.field)
+                      const v = got && judge(got, r.expected, r.field, !!key)
                       return v &&
                         (v.tone === "bad" || v.draft === "problem" || v.critical || v.final === false)
                         ? [{ r, v }]
@@ -295,7 +300,7 @@ export default function Experiments() {
                                 onClick={() => openFromExperiment(e.id, id, { rowId: r.id, configId: c.id })}
                                 className="-mx-1 flex w-[calc(100%+0.5rem)] items-center gap-1.5 rounded-sm px-1 py-0.5 text-left text-xs outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
                               >
-                                <ToneIcon tone="bad" className="size-3" />
+                                <ToneIcon tone={v.tone} className="size-3" />
                                 <span
                                   className={cn("min-w-0 flex-1 truncate", v.critical && "font-semibold")}
                                 >

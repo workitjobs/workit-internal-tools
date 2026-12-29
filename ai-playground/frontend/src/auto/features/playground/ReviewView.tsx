@@ -1,4 +1,5 @@
-import { same } from "../../lib/fields"
+import { reviewFieldId, same } from "../../lib/fields"
+import { plural } from "@/lib/format"
 import { useLab } from "../../store/lab"
 import type { Comparison } from "./useColumns"
 
@@ -15,7 +16,13 @@ export function ReviewView({ data }: { data: Comparison }) {
   const rows = data.rows.filter((r) => Object.hasOwn(snapshot, r.id))
   const models = data.columns.filter((c) => c.config.model !== "rules")
   const th = "border-b bg-background px-3 py-2 text-left font-normal align-top"
-  const matched = (text: string) => rows.filter((r) => text.toLowerCase().includes(r.label.toLowerCase()))
+  // presubmit.review gets the field label without the UI's section prefix.
+  const fields = rows.flatMap((r) => r.field ?? [])
+  const matches = new Map(
+    models.flatMap((m) =>
+      (m.result.review?.problems ?? []).map((p) => [p, reviewFieldId(p, fields)] as const),
+    ),
+  )
   const wrong = (id: string) => {
     const e = data.key?.[id]
     return e?.action === "fill"
@@ -39,9 +46,7 @@ export function ReviewView({ data }: { data: Comparison }) {
             <th className={th}>On the form</th>
             {models.map((c) => {
               const review = c.result.review
-              const flagged = rows.filter((r) =>
-                review?.problems.some((p) => matched(p).length === 1 && matched(p)[0] === r),
-              )
+              const flagged = rows.filter((r) => review?.problems.some((p) => matches.get(p) === r.id))
               return (
                 <th key={c.config.id} className={th}>
                   <b>{c.config.label}</b>
@@ -53,7 +58,7 @@ export function ReviewView({ data }: { data: Comparison }) {
                         : "Not reached"
                       : (review.call.error ??
                         (data.key
-                          ? `Caught ${flagged.filter((r) => wrong(r.id)).length} of ${rows.filter((r) => wrong(r.id)).length} errors · ${flagged.filter((r) => wrong(r.id) === false).length} false alarms`
+                          ? `Caught ${flagged.filter((r) => wrong(r.id)).length} of ${plural(rows.filter((r) => wrong(r.id)).length, "error")} · ${plural(flagged.filter((r) => wrong(r.id) === false).length, "false alarm")}`
                           : "No key"))}
                   </div>
                 </th>
@@ -71,15 +76,18 @@ export function ReviewView({ data }: { data: Comparison }) {
               </td>
               {models.map((c) => {
                 const review = c.result.review
-                const findings = review?.problems.filter(
-                  (p) => matched(p).length === 1 && matched(p)[0] === r,
-                )
+                const findings = review?.problems.filter((p) => matches.get(p) === r.id)
                 return (
                   <td className={th} key={c.config.id}>
                     <button
                       className="text-left hover:underline"
                       onClick={() =>
-                        set({ view: "compare", filter: "all", focus: { rowId: r.id, configId: c.config.id } })
+                        set({
+                          view: "compare",
+                          filter: "all",
+                          stepId: null,
+                          focus: { rowId: r.id, configId: c.config.id },
+                        })
                       }
                     >
                       {!review || review.call.error ? "–" : findings?.join(" ") || "No matching finding"}
@@ -97,7 +105,7 @@ export function ReviewView({ data }: { data: Comparison }) {
             <section key={c.config.id} className="mt-4">
               <b>{c.config.label}</b>
               {c.result.review.problems
-                .filter((p) => matched(p).length !== 1)
+                .filter((p) => matches.get(p) === null)
                 .map((p, i) => (
                   <p key={i}>{p}</p>
                 ))}

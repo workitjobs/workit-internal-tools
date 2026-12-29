@@ -35,7 +35,7 @@ const accepts = (e: Expected, value: string | null) =>
   (e.action === "fill" && [e.value, ...(e.accept ?? [])].some((v) => same(v, value))) ||
   (e.action === "press" && same(e.value, value))
 
-export function judge(row: RowResult, expected?: Expected, field?: FormField): Verdict {
+export function judge(row: RowResult, expected?: Expected, field?: FormField, hasKey = !!expected): Verdict {
   const { call } = row
   const v: Verdict = {
     tone: "plain",
@@ -115,7 +115,7 @@ export function judge(row: RowResult, expected?: Expected, field?: FormField): V
       cause: call ? "model" : "rules",
       decision: expected && call ? "wrong" : null,
       final: expected ? false : null,
-      critical: !!expected,
+      critical: hasKey,
       why: "WorkIt refused to press a button that would send the application.",
     }
   if (!expected) {
@@ -288,7 +288,7 @@ export function summarize(
   elapsed: number,
   done: boolean,
 ): Summary {
-  const ids = rowIds(app)
+  const ids = rowIds(app, [col])
   const fields = new Map(app.steps.flatMap((s) => s.fields.map((f) => [f.id, f] as const)))
   const s: Summary = {
     reached: 0,
@@ -322,7 +322,7 @@ export function summarize(
       if (done && expected && expected.action !== "write") s.final.total++
       continue
     }
-    const v = judge(row, expected, fields.get(id))
+    const v = judge(row, expected, fields.get(id), !!key)
     s.reached++
     if (row.handoff) s.needsYou++
     if (v.final !== null) {

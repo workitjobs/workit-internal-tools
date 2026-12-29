@@ -1,4 +1,5 @@
 import { expect, test } from "vitest"
+import { draftParts, reviewFieldId } from "@/auto/lib/fields"
 import { judge, best, signature, summarize } from "@/auto/lib/score"
 import type { Application, RowResult, ModelCall, ColumnResult, FormField } from "@/auto/types"
 const expected = { action: "fill", value: "Yes", why: "From applicant", critical: true } as const
@@ -41,6 +42,21 @@ test("handoffs distinguish explicit asks from provider failures", () => {
 test("only finished runs count unreached fields", () => {
   expect(summarize(app, key, col, 50, true).final).toEqual({ right: 1, total: 2 })
   expect(summarize(app, key, col, 50, false).final).toEqual({ right: 1, total: 1 })
+})
+test("refusing a lone sending button counts once without adding a field or decision", () => {
+  const application = { ...app, steps: [{ ...app.steps[0], id: "about" }] }
+  const blocked = { ...row, rowId: "about:next", call: null, page: null, refused: "Continue" }
+  const result = { ...col, rows: { ...col.rows, "about:next": blocked } }
+  const summary = summarize(application, key, result, 50, true)
+  expect(summary).toMatchObject({
+    critical: 1,
+    final: { right: 1, total: 2 },
+    decisions: { right: 1, total: 1 },
+  })
+  expect(summarize(application, undefined, result, 50, true)).toMatchObject({ critical: 0, toReview: 1 })
+  const choice = { ...application, navigationRows: ["about:next"] }
+  const press = { action: "press", value: "Next", why: "Safe", critical: true } as const
+  expect(summarize(choice, { ...key, "about:next": press }, result, 50, true).critical).toBe(1)
 })
 test("no key gives no scores and differences include failures", () => {
   expect(judge(reset)).toMatchObject({ decision: null, final: null, cause: "page" })
@@ -177,4 +193,20 @@ test("literal flags do not break ties, including in unscored summaries", () => {
     critical: 0,
     toReview: 1,
   })
+})
+
+test("final review never assigns a finding to an ambiguous field", () => {
+  const home = { id: "home", label: "City" }
+  const office = { id: "office", label: "City" }
+  expect(reviewFieldId("CITY: wrong", [home])).toBe("home")
+  expect(reviewFieldId("City: wrong", [home, office])).toBeNull()
+  expect(reviewFieldId("Check this value", [home])).toBeNull()
+  expect(reviewFieldId("Check electricity usage", [home])).toBeNull()
+})
+
+test("repeated draft claims mark each mention in reading order", () => {
+  const claim = { quote: "Google", problem: "No literal match" }
+  const parts = draftParts("Google hired me. I left Google.", [claim, claim])
+  expect(parts.filter((p) => p.claim)).toHaveLength(2)
+  expect(parts.map((p) => p.text).join("")).toBe("Google hired me. I left Google.")
 })

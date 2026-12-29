@@ -41,7 +41,7 @@ export interface Comparison {
   best: string[]
 }
 
-export const rowsOf = (app: Application, key?: AnswerKey): Row[] =>
+export const rowsOf = (app: Application, key?: AnswerKey, results?: ColumnResult[]): Row[] =>
   app.steps.flatMap((s) => [
     ...s.fields.map((field) => ({
       id: field.id,
@@ -50,12 +50,12 @@ export const rowsOf = (app: Application, key?: AnswerKey): Row[] =>
       field,
       expected: key?.[field.id],
     })),
-    ...(navigationRow(app, s)
+    ...(navigationRow(app, s, results)
       ? [
           {
             id: `${s.id}:next`,
             stepId: s.id,
-            label: "Which button goes on?",
+            label: navigationRow(app, s) ? "Which button goes on?" : "Blocked navigation",
             expected: key?.[`${s.id}:next`],
           },
         ]
@@ -66,27 +66,31 @@ export const rowsOf = (app: Application, key?: AnswerKey): Row[] =>
 export function compare(run: Run, withRules = false): Comparison {
   const app = getCase(run.caseId)
   const key = getKey(run.caseId)
-  const rows = rowsOf(app, key)
+  const configs = run.configs.filter((c) => run.configs.length === 1 || withRules || c.model !== "rules")
+  const rows = rowsOf(
+    app,
+    key,
+    configs.map((c) => resultOf(run, c)),
+  )
   const byId = new Map(rows.map((r) => [r.id, r]))
-  const columns = run.configs
-    .filter((c) => run.configs.length === 1 || withRules || c.model !== "rules")
-    .map((config): Column => {
-      const play = run.columns[config.id]
-      const result = resultOf(run, config)
-      const running = play.status === "running"
-      return {
-        config,
-        play,
-        result,
-        best: false,
-        summary: summarize(app, key, result, result.totalMs, play.status === "done"),
-        active: running ? play.active : null,
-        cell: (id) => {
-          const row = result.rows[id]
-          return row ? { row, verdict: judge(row, byId.get(id)?.expected, byId.get(id)?.field) } : null
-        },
-      }
-    })
+  const columns = configs.map((config): Column => {
+    const play = run.columns[config.id]
+    const result = resultOf(run, config)
+    const running = play.status === "running"
+    return {
+      config,
+      play,
+      result,
+      best: false,
+      summary: summarize(app, key, result, result.totalMs, play.status === "done"),
+      active: running ? play.active : null,
+      cell: (id) => {
+        const row = result.rows[id]
+        const question = byId.get(id)
+        return row ? { row, verdict: judge(row, question?.expected, question?.field, !!key) } : null
+      },
+    }
+  })
   const over = columns.every((c) => c.play.status !== "running")
   const winners =
     over && key

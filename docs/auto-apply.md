@@ -80,8 +80,8 @@ curl -fsS "$api"
   `navigationRows` from imports.
 - Optional `application.review` maps field IDs to saved nonempty answers
   for a separate presubmit review. Each model sees the same snapshot.
-  The UI matches findings by unique label mentions and lists ambiguous
-  findings separately. Check these links manually.
+  The UI links findings by the original question labels. Section names
+  appear only in the display. Ambiguous findings stay separate for review.
 
 ## Python
 
@@ -142,8 +142,11 @@ the field's explicit fact binding bypassed independent source selection.
 Only fields without this binding exercise planner matching. Replay tests
 option choice, filling, navigation choice and read-back against the supplied
 form structure. It does not test employer HTML discovery, live widgets or
-file processing. A blocked choice stops replay. A failed call earns no
-decision credit. An unmatched option goes to the applicant.
+file processing. A blocked choice stops replay. With a key, a refused send
+counts as one critical mistake even when it was the only way forward.
+A lone button adds no field or model decision to the score. Without a key
+the refusal is flagged for review. A failed call earns no decision credit.
+An unmatched option goes to the applicant.
 
 Written checks highlight literal names and numbers for human review and
 flag length violations. Names can match allowed fact labels, values or the

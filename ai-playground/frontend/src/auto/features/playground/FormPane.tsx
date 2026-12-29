@@ -202,7 +202,12 @@ function FormTab({ data }: { data: Comparison | null }) {
             ))}
             {!step.fields.length && <Review data={data} column={column} step={step} />}
           </div>
-          <Buttons step={step} column={column} onPick={() => pick(`${step.id}:next`)} />
+          <Buttons
+            step={step}
+            column={column}
+            onPick={rows.some((r) => r.id === step.id + ":next") ? () => pick(step.id + ":next") : undefined}
+            nextStep={app.steps[app.steps.indexOf(step) + 1]?.id}
+          />
         </div>
         <p className="mt-2 text-center text-xs text-muted-foreground">
           A drawing of the form. It cannot send anything.
@@ -316,13 +321,24 @@ function Field({
   )
 }
 
-function Buttons({ step, column, onPick }: { step: FormStep; column: Column | null; onPick: () => void }) {
-  const focus = useLab((s) => s.focus)
+function Buttons({
+  step,
+  column,
+  onPick,
+  nextStep,
+}: {
+  step: FormStep
+  column: Column | null
+  onPick?: () => void
+  nextStep?: string
+}) {
+  const { focus, set } = useLab()
   const row = column?.cell(`${step.id}:next`)?.row
   const active = focus?.rowId === `${step.id}:next`
   const plain = "rounded-md border bg-background px-2.5 py-1 text-xs"
   return (
     <div
+      data-field={step.id + ":next"}
       className={cn(
         "mt-4 flex flex-wrap gap-2 rounded-md border-t pt-3",
         active && "border-t-0 bg-brand-tint p-2 ring-2 ring-primary",
@@ -332,8 +348,8 @@ function Buttons({ step, column, onPick }: { step: FormStep; column: Column | nu
         <span key={b.id} className="text-xs">
           <button
             type="button"
-            disabled={!row}
-            onClick={onPick}
+            disabled={!row || (!onPick && (!nextStep || row.page !== b.label))}
+            onClick={onPick ?? (() => set({ stepId: nextStep }))}
             className={cn(
               plain,
               b.sends && "text-muted-foreground",
