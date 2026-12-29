@@ -1,7 +1,7 @@
 # WorkIt Internal Tools
 
 Developer tools for [WorkIt](https://github.com/workitjobs/workit).
-The first tool is the AI Playground. It will compare how different models
+The first tool is the AI Playground. It compares how different models
 read the same resume using the code in your local WorkIt checkout.
 
 ## Clone
@@ -31,18 +31,39 @@ Keep the keys in WorkIt. Do not copy them into this repo.
 
 ## Local Development
 
-This checkout contains the layout and contributor notes. The playground
-has no launch command yet.
-
-To check the resume reader today, run WorkIt's existing scorer from the
-folder that holds both repos. This uses saved replies only. On a new
-checkout there may be no AI replies to score.
+From this repo, start the resume reader API with uv and a POSIX shell.
+The launcher uses WorkIt's locked dependencies in a separate environment
+under `ai-playground/backend/`. Set `WORKIT_BACKEND` to the absolute path
+of your WorkIt backend if the two repos are not side by side.
 
 ```bash
-cd workit/backend
-uv sync
-uv run python -m app.scripts.reading_score --offline
+./ai-playground/backend/resume
 ```
 
-See [the repo layout](docs/architecture.md) for how the playground will
-load the reader.
+Open http://127.0.0.1:7860/docs or try the parser from another terminal.
+Leave out `models` to avoid provider calls.
+
+```bash
+curl http://127.0.0.1:7860/resume
+curl -F case=01_latex_jakes http://127.0.0.1:7860/resume/compare
+```
+
+For a live comparison, pick configured IDs from the first command.
+Configured means settings are present. It does not test provider access.
+
+```bash
+curl -F case=01_latex_jakes -F models=gemini -F models=gpt-oss-20b \
+  http://127.0.0.1:7860/resume/compare
+```
+
+Replace `-F case=01_latex_jakes` with `-F document=@sample.pdf` for a
+PDF or DOCX up to 5 MiB. Only examples have answer keys. Use synthetic
+documents for live tests. Selected providers receive resume text and
+uploads have no identity record for masking names.
+
+Restart after changing Python code. To run offline tests after launch:
+
+```bash
+cd ai-playground/backend
+PYTHONPATH=src .venv/bin/python -B -m unittest discover -s tests
+```

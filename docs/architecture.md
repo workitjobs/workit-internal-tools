@@ -1,6 +1,6 @@
 # Repo layout
 
-Planned. Each tool owns its dependencies and runs independently.
+Each tool owns its dependencies and runs independently.
 
 ```mermaid
 flowchart TD
@@ -18,7 +18,7 @@ flowchart TD
 The local API extracts the document once. The adapter runs the same text,
 links and identity through WorkIt's reader for each selected model.
 The scorer compares the three readings with the answer key when available.
-The browser shows which fields changed and whether the parser took over.
+The API returns field scores, misses and fallback reasons. The browser UI is planned.
 
 WorkIt owns the prompts, parser, checks and scoring rules. The playground
 owns the model selection, execution and comparison views.
