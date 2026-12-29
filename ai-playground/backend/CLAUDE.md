@@ -6,7 +6,7 @@ start the API on 127.0.0.1:7860. Restart to load Python or provider changes.
 
 ## Code map
 
-- `src/workit_lab/reader.py` is the only runtime WorkIt import boundary.
+- `src/workit_lab/reader.py` is the Resume Reader runtime WorkIt import boundary.
   Check upstream signatures in `load`. Use `app.scripts.reading_score` for
   extraction, all three readings and scoring. Skip database and upload routes.
 - `lab.py` is the in-process `ResumeLab`. `api.py` and `client.py` expose it
@@ -18,6 +18,9 @@ start the API on 127.0.0.1:7860. Restart to load Python or provider changes.
   `trace.py` reports actual timing boundaries. Never invent finer timings.
 - `evaluations.py` owns in-memory jobs. Polling or drilling into results must
   never invoke a model. Bound concurrency and retry only unfinished cells.
+
+Auto Apply lives in `src/workit_lab/auto_apply/`. Read its CLAUDE.md first.
+Install the local Fill Engine and Chromium per ../../docs/auto-apply.md.
 
 ## Offline checks
 

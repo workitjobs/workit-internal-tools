@@ -14,7 +14,7 @@ export default defineConfig({
     strictPort: true,
     cors: false,
     proxy: {
-      "/resume": {
+      "^/(resume|auto-apply)": {
         target: api,
         changeOrigin: true,
         configure(proxy) {

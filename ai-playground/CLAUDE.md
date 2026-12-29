@@ -21,3 +21,9 @@ Use the main checkout as-is, including uncommitted Python changes on restart.
 Start with `backend/src/workit_lab/api.py` and `frontend/src/types/wire.ts`.
 Keep the headless Python and HTTP paths in sync. Verify both with the
 offline tests in the child guides. Never ship fake data or example replies.
+
+## Auto Apply
+
+The same loopback server exposes /auto-apply. Read the local guides in
+backend/src/workit_lab/auto_apply and frontend/src/auto. Setup and API
+examples live in ../docs/auto-apply.md. Keep replay offline and key-free.

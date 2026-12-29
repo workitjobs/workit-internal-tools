@@ -1,13 +1,14 @@
 """WorkIt AI Lab. ResumeLab runs in-process and LabClient connects over loopback."""
 
 from .api import create_app
+from .auto_apply import AutoApplyLab
 from .cases import AnswerKey, LabInputError
 from .client import LabClient
 from .config import RunConfig
 from .lab import ResumeLab
 from .reader import load
 
-__all__ = ["AnswerKey", "LabClient", "LabInputError", "ResumeLab", "RunConfig", "create_app", "load"]
+__all__ = ["AutoApplyLab", "AnswerKey", "LabClient", "LabInputError", "ResumeLab", "RunConfig", "create_app", "load"]
 
 
 def main():

@@ -14,12 +14,27 @@ const ITEMS: { page: Page; label: string; icon: typeof Database }[] = [
 
 export function NavRail() {
   const { page, navOpen, go, set } = useLab()
+  return <Navigation page={page} navOpen={navOpen} go={go} toggle={() => set({ navOpen: !navOpen })} />
+}
+export function Navigation({
+  page,
+  navOpen,
+  go,
+  toggle,
+  auto = false,
+}: {
+  page: Page
+  navOpen: boolean
+  go: (page: Page) => void
+  toggle: () => void
+  auto?: boolean
+}) {
   return (
     <nav
       aria-label="Main"
       className={cn("flex shrink-0 flex-col gap-0.5 border-r bg-muted p-1.5", navOpen ? "w-40" : "w-11")}
     >
-      {ITEMS.map(({ page: p, label, icon: Icon }) => {
+      {ITEMS.filter((item) => !auto || item.page !== "settings").map(({ page: p, label, icon: Icon }) => {
         const button = (
           <button
             key={p}
@@ -46,7 +61,7 @@ export function NavRail() {
       })}
       <button
         type="button"
-        onClick={() => set({ navOpen: !navOpen })}
+        onClick={toggle}
         aria-label={navOpen ? "Collapse navigation" : "Expand navigation"}
         className="mt-auto flex h-8 items-center gap-2 rounded-md px-2 text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
       >

@@ -37,3 +37,6 @@ Run `npm ci`, `npm run format:check`, `npm run typecheck` and `npm test`.
 After the backend environment exists, `npx playwright install chromium` and
 `npm run test:e2e` build and exercise the actual API offline. `npm run build`
 writes exclusively to the ignored Python package static directory.
+
+Auto Apply is isolated in `src/auto/`. Read its CLAUDE.md. Its browser tests
+require the local engine and Python Chromium in ../../docs/auto-apply.md.

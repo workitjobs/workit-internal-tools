@@ -9,7 +9,6 @@ import os
 from pathlib import Path
 
 import uvicorn
-
 from workit_lab import create_app, load
 
 
@@ -22,6 +21,37 @@ def main():
     from workit_scout.llm import LLM, Spent
 
     async def reply(self, client, endpoint, *args):
+        if len(args) > 2 and args[1] == "answer":
+            props = args[2]["properties"]
+            if "plan" in props:
+                return json.dumps(
+                    {
+                        "plan": {
+                            "q1": dict(
+                                type="general",
+                                parts=[],
+                                story="",
+                                company_fact="",
+                                angle="",
+                                link_kind="",
+                                slots=[],
+                            )
+                        }
+                    }
+                ), Spent(10, 5)
+            if "essays" in props:
+                return json.dumps(
+                    {"essays": {"q1": {"answer": "Built 52 bots", "needs_applicant": False}}}
+                ), Spent(10, 5)
+            if "drafts" in props:
+                return json.dumps({"drafts": {"q1": {"answer": "", "needs_applicant": True}}}), Spent(
+                    10, 5
+                )
+            if "problems" in props:
+                return json.dumps({"problems": ["Interest: wrong"], "fine": []}), Spent(10, 5)
+        if len(args) > 2 and args[1] == "answer" and "choice" in args[2].get("properties", {}):
+            await asyncio.sleep(0.4)
+            return json.dumps({"choice": 0 if endpoint.model == "First" else 1}), Spent(20, 5)
         if endpoint.model == "Timeout":
             await asyncio.sleep(10)
         if endpoint.model == "Invalid":
@@ -41,7 +71,12 @@ def main():
         for i, name in enumerate(["First", "Second", "Invalid", "Timeout", "Unsupported"], start=1)
     }
     logging.getLogger("pypdf").setLevel(logging.ERROR)
-    uvicorn.run(create_app(lab), host="127.0.0.1", port=17862, log_level="error")
+    uvicorn.run(
+        create_app(lab),
+        host="127.0.0.1",
+        port=int(os.environ.get("LAB_BROWSER_PORT", "17862")),
+        log_level="error",
+    )
 
 
 if __name__ == "__main__":

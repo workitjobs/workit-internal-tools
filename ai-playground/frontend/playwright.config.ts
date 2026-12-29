@@ -7,7 +7,7 @@ export default defineConfig({
   workers: 1,
   use: { baseURL, viewport: { width: 1440, height: 900 }, trace: "retain-on-failure" },
   webServer: {
-    command: "cd ../backend && PYTHONPATH=src .venv/bin/python -B tests/browser_server.py",
+    command: "cd ../backend && ./with-workit python -B tests/browser_server.py",
     url: baseURL,
     reuseExistingServer: false,
   },

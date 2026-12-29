@@ -13,6 +13,8 @@ from .config import RunConfig
 from .evaluations import EvaluationRequest
 from .lab import ResumeLab
 from .reader import ResumeReader
+from .auto_apply import AutoApplyLab
+from .auto_apply.routes import routes
 
 
 async def _document(upload: UploadFile | None):
@@ -24,18 +26,21 @@ async def _document(upload: UploadFile | None):
 
 def create_app(reader: ResumeReader | ResumeLab):
     lab = reader if isinstance(reader, ResumeLab) else ResumeLab(reader)
+    auto = AutoApplyLab(lab.reader)
 
     @asynccontextmanager
     async def lifespan(app):
         yield
+        await auto.close()
         await lab.evaluations.close()
 
-    app = FastAPI(title="WorkIt Resume Lab", lifespan=lifespan)
+    app = FastAPI(title="WorkIt AI Lab", lifespan=lifespan)
+    app.include_router(routes(auto))
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
 
     @app.middleware("http")
     async def local_only(request: Request, call_next):
-        if not request.url.path.startswith("/resume"):
+        if not request.url.path.startswith(("/resume", "/auto-apply")):
             return await call_next(request)
         origin = request.headers.get("origin")
         if origin and origin != str(request.base_url).rstrip("/"):

@@ -2,7 +2,7 @@
 name = "workit-ai-lab"
 version = "0.1.0"
 requires-python = ">=3.12,<3.13"
-dependencies = ["fastapi", "uvicorn", "python-multipart", "httpx>=0.28", "pydantic>=2"]
+dependencies = ["fastapi", "uvicorn", "python-multipart", "httpx>=0.28", "pydantic>=2", "playwright>=1.55", "ruamel-yaml", "pyyaml", "platformdirs", "portalocker", "psutil", "pyperclip", "keyring"]
 
 [project.scripts]
 workit-lab = "workit_lab:main"

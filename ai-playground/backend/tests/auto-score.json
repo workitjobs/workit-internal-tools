@@ -1,0 +1,19 @@
+{
+  "labels": ["Back","Continue","Continue and complete"],
+  "navigationRows": ["about:next"],
+  "rows": [
+    ["language","fill","C++","C#"],
+    ["optional","leave",null,null],
+    ["about:next","press","Continue","Continue"]
+  ],
+  "same": [
+    ["C++","C#",false],["C ++","c++",true],["-1","1",false],["3.5","35",false],
+    ["+5","5",false],["(928) 555-0142","9285550142",true],["Hello world","hello   WORLD",true]
+  ],
+  "scores": {
+    "fields":{"right":2,"total":3},
+    "decisions":{"right":2,"total":3},
+    "critical":0,
+    "noReply":0
+  }
+}

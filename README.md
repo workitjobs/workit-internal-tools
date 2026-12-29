@@ -1,7 +1,7 @@
 # WorkIt Internal Tools
 
 Developer tools for [WorkIt](https://github.com/workitjobs/workit).
-The AI Playground compares how different models read one resume using
+The AI Playground compares how different models read a resume or fill a saved application using
 the code in your local WorkIt checkout, including uncommitted changes.
 
 ## Clone
@@ -19,6 +19,12 @@ cd workit-internal-tools
 
 Use Python 3.12, uv and a POSIX shell. Building the UI from source
 also needs Node 22.13+ and npm. The Python wheel includes the built UI.
+
+## Auto Apply
+
+See [Auto Apply setup and agent API](docs/auto-apply.md) for the local Fill Engine,
+Chromium, test imports, rules-only replay and model comparisons. Both tools
+share the launcher below.
 
 ## Env files
 
@@ -116,7 +122,7 @@ npm run dev
 
 ### Tests
 
-From the repo root, run the offline suite. The browser tests use WorkIt's
+Follow the [Auto Apply setup](docs/auto-apply.md) first. From the repo root, run the offline suite. The browser tests use WorkIt's
 reader and scorer with a local replacement for the provider transport.
 
 ```bash
@@ -127,6 +133,6 @@ npm ci
 npm run format:check
 npm run typecheck
 npm test
-npx playwright install chromium
+PLAYWRIGHT_SKIP_BROWSER_GC=1 npx playwright install chromium
 npm run test:e2e
 ```
