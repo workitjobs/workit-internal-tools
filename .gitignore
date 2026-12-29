@@ -7,3 +7,10 @@ node_modules/
 dist/
 .reading_cache/
 .workit-lab/
+/ai-playground/backend/src/workit_lab/static/
+*.pdf
+*.docx
+*.jsonl
+*.whl
+.ruff_cache/
+workit-lab-*.json

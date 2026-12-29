@@ -1,0 +1,8 @@
+#!/bin/sh
+# Run a tool or import workit_lab from the current directory, without changing WorkIt's environment.
+set -eu
+lab=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+export WORKIT_BACKEND=${WORKIT_BACKEND:-"$lab/../../../workit/backend"}
+export UV_PROJECT_ENVIRONMENT="$lab/.venv"
+export PYTHONDONTWRITEBYTECODE=1
+exec uv run --project "$WORKIT_BACKEND" --frozen --no-dev --with-editable "$lab" "$@"

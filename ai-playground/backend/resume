@@ -1,7 +1,4 @@
 #!/bin/sh
 set -eu
 lab=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
-backend=${WORKIT_BACKEND:-"$lab/../../../workit/backend"}
-export UV_PROJECT_ENVIRONMENT="$lab/.venv"
-export PYTHONDONTWRITEBYTECODE=1
-exec uv run --project "$backend" --frozen --no-dev --with-editable "$lab" workit-lab resume --backend "$backend" "$@"
+exec "$lab/with-workit" workit-lab resume "$@"
