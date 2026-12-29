@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useState } from "react"
+import { Component, lazy, type ReactNode, Suspense, useEffect, useState } from "react"
+import { Button } from "@/components/ui/button"
 import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { Playground } from "@/features/playground/Playground"
@@ -14,6 +15,36 @@ const Experiments = lazy(() => import("@/features/experiments/Experiments"))
 const History = lazy(() => import("@/features/history/History"))
 const Settings = lazy(() => import("@/features/settings/Settings"))
 
+class PageBoundary extends Component<{ children: ReactNode }> {
+  state = { failed: false }
+
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+
+  render() {
+    if (this.state.failed)
+      return (
+        <div role="alert" className="flex h-full flex-col items-center justify-center gap-3 p-6">
+          <h1 className="text-base font-semibold">This page couldn’t load</h1>
+          <p className="text-muted-foreground">Reload the lab to try again.</p>
+          <Button onClick={() => window.location.reload()}>Reload</Button>
+        </div>
+      )
+    return (
+      <Suspense
+        fallback={
+          <p role="status" className="p-6 text-muted-foreground">
+            Loading page…
+          </p>
+        }
+      >
+        {this.props.children}
+      </Suspense>
+    )
+  }
+}
+
 export function App() {
   const [hash, setHash] = useState(location.hash)
   useEffect(() => {
@@ -22,9 +53,9 @@ export function App() {
     return () => window.removeEventListener("hashchange", sync)
   }, [])
   return hash.split("?")[0] === "#auto-apply" ? (
-    <Suspense>
+    <PageBoundary>
       <AutoApply />
-    </Suspense>
+    </PageBoundary>
   ) : (
     <ResumeApp />
   )
@@ -55,14 +86,14 @@ function ResumeApp() {
         <div className="flex min-h-0 flex-1">
           <NavRail />
           <main className="min-w-0 flex-1 overflow-hidden">
-            <Suspense>
+            <PageBoundary key={page}>
               {page === "playground" && <Playground />}
               {page === "datasets" && <Datasets />}
 
               {page === "experiments" && <Experiments />}
               {page === "history" && <History />}
               {page === "settings" && <Settings />}
-            </Suspense>
+            </PageBoundary>
           </main>
         </div>
       </div>

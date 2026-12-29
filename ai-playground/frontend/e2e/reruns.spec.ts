@@ -1,4 +1,4 @@
-import { expect, test, type Page, type Request } from "@playwright/test"
+import { expect, test, type Page, type Request } from "./lab"
 import type { Experiment } from "../src/types/lab"
 import type { CompareResponse } from "../src/types/wire"
 

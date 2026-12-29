@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs"
 import { execFileSync } from "node:child_process"
-import { expect, test, type Page } from "@playwright/test"
+import { expect, test, type Page } from "./lab"
 import path from "node:path"
 
 const dataset = path.resolve(process.env.WORKIT_BACKEND ?? "../../../workit/backend", "data/reading_set")
@@ -17,9 +17,6 @@ async function select(page: Page, ...names: string[]) {
 }
 
 test.beforeEach(async ({ page }) => {
-  page.on("pageerror", (err) => {
-    throw err
-  })
   await page.goto("/")
   await expect(page.getByText(resume, { exact: true })).toBeVisible()
 })
