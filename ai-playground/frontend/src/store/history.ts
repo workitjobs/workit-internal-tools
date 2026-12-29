@@ -11,7 +11,15 @@ export function loadHistory(): Experiment[] {
     if (Array.isArray(data))
       return data
         .filter((e) => e?.finished && e.models && e.source && e.modelIds)
-        .map((e) => ({ config: DEFAULT_CONFIG, git: null, ...e }))
+        .map((e) => {
+          const entry: Experiment = { config: DEFAULT_CONFIG, git: null, ...e }
+          for (const state of Object.values(entry.models)) {
+            if (state.system_prompt === undefined) state.system_prompt = entry.config.system_prompt
+            if (state.previous && state.previousPrompt === undefined)
+              state.previousPrompt = entry.config.system_prompt
+          }
+          return entry
+        })
         .slice(0, KEEP)
   } catch {
     // History is optional when storage is blocked.

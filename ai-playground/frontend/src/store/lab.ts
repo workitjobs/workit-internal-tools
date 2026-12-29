@@ -69,7 +69,9 @@ interface LabState {
 
 const message = (error: unknown) => (error instanceof Error ? error.message : "The request failed.")
 const busy = (m: ModelRunState) => m.status === "running" || m.status === "waiting"
-const fresh = (model: LabModel, before?: ModelRunState): ModelRunState => ({
+const fresh = (model: LabModel, system_prompt: string | null, before?: ModelRunState): ModelRunState => ({
+  system_prompt,
+  previousPrompt: before?.result ? before.system_prompt : before?.previousPrompt,
   model,
   status: "running",
   startedAt: Date.now(),
@@ -102,6 +104,7 @@ export const useLab = create<LabState>((set, get) => {
           ...state,
           ...changes,
           startedAt: null,
+          previousPrompt: changes.result ? undefined : state.previousPrompt,
           previous: changes.result ? null : state.previous,
         },
       }
@@ -270,7 +273,9 @@ export const useLab = create<LabState>((set, get) => {
         parser: null,
         parserError: null,
         finished: false,
-        models: Object.fromEntries(models.map((m) => [m.id, fresh(m, before?.models[m.id])])),
+        models: Object.fromEntries(
+          models.map((m) => [m.id, fresh(m, s.config.system_prompt, before?.models[m.id])]),
+        ),
       }
       set({
         experiments: [experiment, ...s.experiments].slice(0, KEEP),
@@ -303,7 +308,7 @@ export const useLab = create<LabState>((set, get) => {
         finished: false,
         parserError: null,
         modelIds: x.modelIds.includes(key) ? x.modelIds : [...x.modelIds, key],
-        models: { ...x.models, [key]: fresh(model, x.models[key]) },
+        models: { ...x.models, [key]: fresh(model, s.config.system_prompt, x.models[key]) },
       }))
       // Keep the experiment's sampling controls, but honor the prompt visible now.
       void execute(e.id, s.source, { ...e.config, system_prompt: s.config.system_prompt }, model)
@@ -369,6 +374,7 @@ export const useLab = create<LabState>((set, get) => {
             configured: models.some((m) => m.id === key && m.configured),
           })
           states[key] = {
+            system_prompt: job.config.system_prompt,
             model,
             startedAt: null,
             previous: null,

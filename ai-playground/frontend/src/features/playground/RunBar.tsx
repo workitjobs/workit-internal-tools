@@ -1,3 +1,4 @@
+import { mixedPrompts } from "@/lib/prompts"
 import { Play, Plus, Square, X } from "lucide-react"
 import { useEffect } from "react"
 import { StatusMark, Tip } from "@/components/lab/bits"
@@ -60,6 +61,11 @@ export function RunBar() {
       <CasePicker />
       <span className="text-xs text-muted-foreground">with</span>
       <ModelPicker />
+      {current && mixedPrompts(current) && (
+        <span role="status" className="text-xs text-miss">
+          Different prompts. Results are not directly comparable.
+        </span>
+      )}
       <div className="ml-auto flex items-center gap-1.5">
         {config.system_prompt !== null && (
           <Button

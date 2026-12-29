@@ -1,3 +1,4 @@
+import { mixedPrompts } from "@/lib/prompts"
 import { GitCompare, Trash2 } from "lucide-react"
 import { useState } from "react"
 import { StatusMark } from "@/components/lab/bits"
@@ -80,6 +81,7 @@ export default function History() {
                   >
                     {r.name}
                   </button>
+                  {mixedPrompts(r) && <div className="text-xs text-miss">Different prompts</div>}
                 </td>
                 <td className={cn(TD, "whitespace-nowrap text-muted-foreground")}>{fmtWhen(r.createdAt)}</td>
                 <td className={cn(TD, "font-mono text-xs")}>{r.source.file}</td>

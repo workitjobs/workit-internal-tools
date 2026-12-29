@@ -34,6 +34,9 @@ export interface ModelResult {
 }
 
 export interface ModelRunState {
+  /** Explicit instruction override. Captured document prompts are never persisted. */
+  system_prompt?: string | null
+  previousPrompt?: string | null
   model: LabModel
   status: RunStatus
   startedAt: number | null

@@ -1,3 +1,4 @@
+import { displayedPrompt } from "@/lib/prompts"
 import { ListChecks, EyeOff, ListTree, MessageSquareText, MoreHorizontal, RotateCw } from "lucide-react"
 import { useEffect, useState } from "react"
 import { Count, StatusMark, Tip } from "@/components/lab/bits"
@@ -188,6 +189,11 @@ function ModelHeader({
           </span>
         )}
         {by && <span className="text-miss">Answered by {by}</span>}
+        {c.state && displayedPrompt(c.state) && (
+          <span className="text-brand-ink" title={displayedPrompt(c.state) ?? undefined}>
+            Edited prompt
+          </span>
+        )}
         {c.stale && <span className="text-muted-foreground">Showing the previous result</span>}
       </div>
 

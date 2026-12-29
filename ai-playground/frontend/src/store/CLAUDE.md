@@ -21,3 +21,7 @@ Block whitespace-only overrides before preview, comparison or evaluation.
 `promptEdit` keeps the pre-edit value for Discard across inspector tabs.
 Column reruns keep the original sampling controls and use the current prompt.
 Exercise these paths with `npm run test:e2e -- e2e/reruns.spec.ts` in the frontend.
+
+Persist each attempt's system_prompt override and retain previousPrompt
+for a displayed prior reading. Never persist the captured prompt or document
+text. Check lib/prompts.ts before changing mixed-prompt warnings.
