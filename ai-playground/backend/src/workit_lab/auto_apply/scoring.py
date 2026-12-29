@@ -73,12 +73,12 @@ def scores(run, key):
                 critical += 1
         if result.get("review") and result["review"]["call"]["error"]:
             failed += 1
-        columns[id] = dict(
-            status=attempt["status"],
-            fields=dict(right=right, total=fields),
-            decisions=dict(right=correct, total=decisions),
-            drafts=dict(passed=clean, total=drafts),
-            critical=critical,
-            noReply=failed,
-        )
+        columns[id] = {
+            "status": attempt["status"],
+            "fields": {"right": right, "total": fields},
+            "decisions": {"right": correct, "total": decisions},
+            "drafts": {"passed": clean, "total": drafts},
+            "critical": critical,
+            "noReply": failed,
+        }
     return columns

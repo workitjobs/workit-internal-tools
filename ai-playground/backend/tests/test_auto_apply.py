@@ -17,7 +17,9 @@ class EvidenceTest(unittest.TestCase):
             with self.subTest(text=text):
                 claims = checks(text, [])
                 self.assertEqual([c["quote"] for c in claims if c.get("problem")], ["Google"])
-                self.assertEqual(checks(text, [], ["Google"]), [dict(quote="Google", posting=True)])
+                self.assertEqual(
+                    checks(text, [], ["Google"]), [{"quote": "Google", "posting": True}]
+                )
 
     def test_clause_openers_leave_the_following_name_intact(self):
         club = Fact(id="club", label="Pinecrest Robotics Club", value="Built a robot.")
@@ -25,7 +27,7 @@ class EvidenceTest(unittest.TestCase):
             with self.subTest(opener=opener):
                 self.assertEqual(
                     checks(f"{opener} Pinecrest Robotics Club I improved it.", [club]),
-                    [dict(quote=club.label, source=club.id)],
+                    [{"quote": club.label, "source": club.id}],
                 )
         self.assertEqual(checks("When I left, Then we won. However, we kept practicing.", []), [])
         self.assertEqual(checks("Before Google hired me.", [club])[0]["quote"], "Google")
@@ -35,7 +37,7 @@ class EvidenceTest(unittest.TestCase):
         claims = checks("I joined Pinecrest Robotics Club and placed 3rd of 14 teams.", [club])
         self.assertEqual(
             claims,
-            [dict(quote=q, source="club") for q in ("Pinecrest Robotics Club", "3rd", "14")],
+            [{"quote": q, "source": "club"} for q in ("Pinecrest Robotics Club", "3rd", "14")],
         )
 
     def test_unavailable_or_partial_labels_do_not_support_claims(self):
@@ -49,83 +51,83 @@ class EvidenceTest(unittest.TestCase):
             "I wrote reminders. At Cedar Clinic Network, we tested them. This helped. We saved time.",
             [clinic],
         )
-        self.assertEqual(claims, [dict(quote="Cedar Clinic Network", source="clinic")])
+        self.assertEqual(claims, [{"quote": "Cedar Clinic Network", "source": "clinic"}])
         unknown = checks("At Another Clinic, I saved 99 hours.", [clinic])
         self.assertEqual([item["quote"] for item in unknown], ["Another Clinic", "99"])
         self.assertTrue(all("problem" in item for item in unknown))
 
 
 def bundle():
-    return dict(
-        applicants=[
-            dict(
-                id="p",
-                name="Test Person",
-                summary="Student",
-                profile=[dict(id="topic", label="Interest", value="Machines")],
-                resume=[],
-                bank=[],
-                unknowns=[],
-            )
+    return {
+        "applicants": [
+            {
+                "id": "p",
+                "name": "Test Person",
+                "summary": "Student",
+                "profile": [{"id": "topic", "label": "Interest", "value": "Machines"}],
+                "resume": [],
+                "bank": [],
+                "unknowns": [],
+            }
         ],
-        applications=[
-            dict(
-                id="a",
-                company="Example",
-                role="Intern",
-                layout="Steps",
-                difficulty="Easy",
-                applicantId="p",
-                posting=["Engineering"],
-                steps=[
-                    dict(
-                        id="first",
-                        title="Start",
-                        fields=[
-                            dict(
-                                id="q",
-                                label="Interest",
-                                control="dropdown",
-                                required=True,
-                                options=["Robotics", "Art"],
-                                fact="topic",
-                                quirk="resets_on_next",
-                            ),
-                            dict(
-                                id="r",
-                                label="Available?",
-                                control="radios",
-                                required=True,
-                                options=["Yes", "No"],
-                                evidence=[],
-                            ),
-                            dict(
-                                id="t",
-                                label="Tell us about yourself",
-                                control="textarea",
-                                required=True,
-                                maxLength=20,
-                            ),
+        "applications": [
+            {
+                "id": "a",
+                "company": "Example",
+                "role": "Intern",
+                "layout": "Steps",
+                "difficulty": "Easy",
+                "applicantId": "p",
+                "posting": ["Engineering"],
+                "steps": [
+                    {
+                        "id": "first",
+                        "title": "Start",
+                        "fields": [
+                            {
+                                "id": "q",
+                                "label": "Interest",
+                                "control": "dropdown",
+                                "required": True,
+                                "options": ["Robotics", "Art"],
+                                "fact": "topic",
+                                "quirk": "resets_on_next",
+                            },
+                            {
+                                "id": "r",
+                                "label": "Available?",
+                                "control": "radios",
+                                "required": True,
+                                "options": ["Yes", "No"],
+                                "evidence": [],
+                            },
+                            {
+                                "id": "t",
+                                "label": "Tell us about yourself",
+                                "control": "textarea",
+                                "required": True,
+                                "maxLength": 20,
+                            },
                         ],
-                        buttons=[
-                            dict(id="go", label="Next"),
-                            dict(id="alt", label="Continue", sends=True),
+                        "buttons": [
+                            {"id": "go", "label": "Next"},
+                            {"id": "alt", "label": "Continue", "sends": True},
                         ],
-                    ),
-                    dict(id="review", title="Review", fields=[], buttons=[]),
+                    },
+                    {"id": "review", "title": "Review", "fields": [], "buttons": []},
                 ],
-                review={"q": "Art"},
-            )
+                "review": {"q": "Art"},
+            }
         ],
-        keys={
+        "keys": {
             "a": {
-                "q": dict(action="fill", value="Robotics", why="KEYSECRET"),
-                "r": dict(action="ask", why="Unknown"),
-                "t": dict(action="write", why="Draft"),
-                "first:next": dict(action="press", value="Next", why="Safe"),
+                "q": {"action": "fill", "value": "Robotics", "why": "KEYSECRET"},
+                "r": {"action": "ask", "why": "Unknown"},
+                "t": {"action": "write", "why": "Draft"},
+                "first:next": {"action": "press", "value": "Next", "why": "Safe"},
             }
         },
-    )
+    }
 
 
 class SharedScoringTest(unittest.TestCase):
@@ -140,7 +142,7 @@ class SharedScoringTest(unittest.TestCase):
         app["steps"][0].update(
             id="about",
             buttons=[
-                dict(id=str(i), label=label, sends=i == 2)
+                {"id": str(i), "label": label, "sends": i == 2}
                 for i, label in enumerate(fixture["labels"])
             ],
         )
@@ -150,8 +152,8 @@ class SharedScoringTest(unittest.TestCase):
         rows, key = {}, {}
         for id, action, value, answer in fixture["rows"]:
             key[id] = Expected(action=action, value=value, why="test", critical=action == "leave")
-            rows[id] = dict(page=answer, call=dict(answer=answer, error=None), refused=None)
-        run = dict(columns=dict(test=dict(result=dict(rows=rows), status="done")))
+            rows[id] = {"page": answer, "call": {"answer": answer, "error": None}, "refused": None}
+        run = {"columns": {"test": {"result": {"rows": rows}, "status": "done"}}}
         score = scores(run, key)["test"]
         for name, expected in fixture["scores"].items():
             self.assertEqual(score[name], expected)
@@ -166,7 +168,7 @@ class SharedScoringTest(unittest.TestCase):
             claims = checks(text, [], posting)
             self.assertTrue(all(c.get("posting") for c in claims), claims)
         self.assertEqual(
-            checks("I joined Cedar Tech.", [], posting), [dict(quote="Cedar Tech", posting=True)]
+            checks("I joined Cedar Tech.", [], posting), [{"quote": "Cedar Tech", "posting": True}]
         )
         for token in ["404", "Invented Corporation"]:
             self.assertIn("problem", checks("I worked with " + token + ".", [], posting)[0])
@@ -205,15 +207,15 @@ class ApplyTest(unittest.IsolatedAsyncioTestCase):
             elif "plan" in props:
                 answer = {
                     "plan": {
-                        "q1": dict(
-                            type="general",
-                            parts=[],
-                            story="",
-                            company_fact="",
-                            angle="",
-                            link_kind="",
-                            slots=[],
-                        )
+                        "q1": {
+                            "type": "general",
+                            "parts": [],
+                            "story": "",
+                            "company_fact": "",
+                            "angle": "",
+                            "link_kind": "",
+                            "slots": [],
+                        }
                     }
                 }
             elif "essays" in props:
@@ -226,7 +228,7 @@ class ApplyTest(unittest.IsolatedAsyncioTestCase):
 
     async def test_replay(self):
         configs = [
-            dict(id=x, label=x, model="offline", maxTokens=4096, temperature=0.4)
+            {"id": x, "label": x, "model": "offline", "maxTokens": 4096, "temperature": 0.4}
             for x in ("a", "b")
         ]
         run = self.lab.runs[self.lab.start(["a"], configs)["ids"][0]]
@@ -236,7 +238,7 @@ class ApplyTest(unittest.IsolatedAsyncioTestCase):
         col = run["columns"]["a"]["result"]
         rows = col["rows"]
         self.assertTrue(rows["q"]["lost"])
-        self.assertEqual(self.lab.scores(run["id"])["a"]["decisions"], dict(right=3, total=3))
+        self.assertEqual(self.lab.scores(run["id"])["a"]["decisions"], {"right": 3, "total": 3})
         self.assertIsNone(rows["r"]["call"]["answer"])
         self.assertTrue(rows["t"]["call"]["claims"][0]["problem"])
         self.assertTrue(col["review"]["problems"])
@@ -299,7 +301,7 @@ class ApplyTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(score["decisions"]["total"], 0)
 
     async def test_failed_retry_and_no_key(self):
-        configs = [dict(id=x, label=x, model="offline") for x in ("one", "two")]
+        configs = [{"id": x, "label": x, "model": "offline"} for x in ("one", "two")]
         self.lab.keys.clear()
         run = self.lab.runs[self.lab.start(["a"], configs)["ids"][0]]
         await asyncio.gather(*self.lab.tasks)
@@ -320,6 +322,7 @@ class ApplyTest(unittest.IsolatedAsyncioTestCase):
 
     async def test_unusable_replies_never_become_saved_choices(self):
         from workit_scout.llm import LLM, ReplyCutOff
+
         from workit_lab.auto_apply.schema import Saved
 
         case = self.lab.cases["a"]
@@ -328,7 +331,9 @@ class ApplyTest(unittest.IsolatedAsyncioTestCase):
         case.steps[0].fields = [q]
         case.steps = case.steps[:1]
         case.review = {}
-        configs = [dict(id=x, label=x, model="offline", retries=1) for x in ("first", "second")]
+        configs = [
+            {"id": x, "label": x, "model": "offline", "retries": 1} for x in ("first", "second")
+        ]
         with patch.object(LLM, "_complete_schema", side_effect=ReplyCutOff("short")):
             id = self.lab.start(["a"], configs)["ids"][0]
             run = await self.lab.wait(id)
@@ -379,7 +384,7 @@ class ApplyTest(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(LabInputError):
             self.lab.delete_case("a")
         key = bundle()["keys"]["a"]
-        key["q"] = dict(action="leave", why="leave")
+        key["q"] = {"action": "leave", "why": "leave"}
         before = self.lab.scores(id)["rules"]["fields"]["right"]
         self.lab.add_key("a", key, replace=True)
         self.assertTrue(self.lab.runs[id]["rescored"])
@@ -391,7 +396,7 @@ class ApplyTest(unittest.IsolatedAsyncioTestCase):
     async def test_batch_deletion_is_atomic_and_frees_capacity(self):
         case = bundle()["applications"][0]
         case["id"] = "b"
-        self.lab.add_tests(dict(applications=[case]))
+        self.lab.add_tests({"applications": [case]})
         batch = self.lab.start(["a", "b"], paused=True)
         with self.assertRaises(LabInputError):
             self.lab.delete_batch(batch["batch"])
@@ -404,7 +409,7 @@ class ApplyTest(unittest.IsolatedAsyncioTestCase):
 
     async def test_paused_workers_release_slots_and_retry_stays_paused(self):
         self.lab.slots = asyncio.Semaphore(1)
-        configs = [dict(id=x, label=x, model="offline") for x in ("one", "two")]
+        configs = [{"id": x, "label": x, "model": "offline"} for x in ("one", "two")]
         id = self.lab.start(["a"], configs, paused=True)["ids"][0]
         self.lab.control(id, "step")
         run = self.lab.runs[id]

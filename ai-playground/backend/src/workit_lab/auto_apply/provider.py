@@ -14,18 +14,18 @@ def evidence(person, app, field=None):
         body = "\n".join(f"{escape(f.label)}: {escape(f.value)}" for f in group if f in facts)
         return f"<{name}>{body}</{name}>"
 
-    return dict(
-        sources="\n".join(
+    return {
+        "sources": "\n".join(
             [
                 block("profile", person.profile),
                 block("story_bank", person.resume),
                 block("stock_answers", person.bank),
             ]
         ),
-        posting="<posting>"
+        "posting": "<posting>"
         + escape("\n".join([app.company, app.role, *app.posting]))
         + "</posting>",
-    )
+    }
 
 
 _CLAUSE_START = re.compile(r"(?:^|[.!?,;:\n])\s*(?P<word>[A-Z][a-z]+)\b")
@@ -74,16 +74,16 @@ def checks(text, facts, posting=()):
             token = token.partition(" ")[2]
             if not token:
                 continue
-        literal = re.compile(r"(?<!\w)" + re.escape(token) + r"(?!\w)", re.I)
+        literal = re.compile(r"(?<!\w)" + re.escape(token) + r"(?!\w)", re.IGNORECASE)
         source = next(
             (f.id for f in facts if literal.search(f.value) or literal.search(f.label)), None
         )
         if source:
-            claims.append(dict(quote=token, source=source))
+            claims.append({"quote": token, "source": source})
         elif not token[0].isdigit() and any(literal.search(line) for line in posting):
-            claims.append(dict(quote=token, posting=True))
+            claims.append({"quote": token, "posting": True})
         else:
-            claims.append(dict(quote=token, problem="No literal match. Check the evidence."))
+            claims.append({"quote": token, "problem": "No literal match. Check the evidence."})
     return claims
 
 
@@ -96,26 +96,35 @@ async def request(reader, config, person, task, data, options, canceled):
     built = kind.build(args)
     if kind.applicant:
         built = said(built, args)
-    messages = [dict(role="system", content=built.system), dict(role="user", content=built.prompt)]
+    messages = [
+        {"role": "system", "content": built.system},
+        {"role": "user", "content": built.prompt},
+    ]
     contact = {f.id.split(".")[-1]: f.value for f in person.profile}
     identity = reader.identity(
-        {"person": dict(name=person.name, email=contact.get("email"), phone=contact.get("phone"))}
+        {
+            "person": {
+                "name": person.name,
+                "email": contact.get("email"),
+                "phone": contact.get("phone"),
+            }
+        }
     )
-    log = dict(
-        task=task,
-        system="",
-        user="",
-        options=options,
-        attempts=[],
-        raw=None,
-        error=None,
-        answer=None,
-        cites=[],
-        claims=[],
-        inputTokens=0,
-        outputTokens=0,
-        ms=0,
-    )
+    log = {
+        "task": task,
+        "system": "",
+        "user": "",
+        "options": options,
+        "attempts": [],
+        "raw": None,
+        "error": None,
+        "answer": None,
+        "cites": [],
+        "claims": [],
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "ms": 0,
+    }
 
     class Instrumented(LLM):
         async def _again(self, endpoint, ask, *args):
@@ -156,7 +165,7 @@ async def request(reader, config, person, task, data, options, canceled):
                 )
             ms = round((monotonic() - start) * 1000)
             log["ms"] += ms
-            log["attempts"].append(dict(ms=ms, error=log["error"], raw=log["raw"]))
+            log["attempts"].append({"ms": ms, "error": log["error"], "raw": log["raw"]})
             if spent:
                 log["inputTokens"] += spent.input_tokens
                 log["outputTokens"] += spent.output_tokens
@@ -171,15 +180,15 @@ async def request(reader, config, person, task, data, options, canceled):
 def draft(ask, person, app, field):
     data = evidence(person, app, field)
     prose = field.control == "textarea"
-    q = dict(
-        label=field.label,
-        kind="textarea" if prose else "select" if field.options else "text",
-        options=field.options,
-        required=field.required,
-        max_length=field.maxLength,
-        description=field.hint,
-        section=field.section,
-    )
+    q = {
+        "label": field.label,
+        "kind": "textarea" if prose else "select" if field.options else "text",
+        "options": field.options,
+        "required": field.required,
+        "max_length": field.maxLength,
+        "description": field.hint,
+        "section": field.section,
+    }
     plan = None
     if prose:
         q["type"] = "general"
