@@ -1,0 +1,7 @@
+node_modules
+dist
+*.tsbuildinfo
+# Tailwind skips ignored files, and a parent folder's .gitignore may ignore everything
+!/src/**
+test-results/
+playwright-report/

@@ -1,0 +1,9 @@
+#!/bin/sh
+# A wheel produced here includes the browser app. Node is only needed at build time.
+set -eu
+lab=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+cd "$lab/frontend"
+npm ci --no-audit --no-fund
+npm run build
+cd "$lab/backend"
+uv build --wheel

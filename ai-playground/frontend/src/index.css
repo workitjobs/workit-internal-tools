@@ -1,0 +1,161 @@
+@import "tailwindcss" source(none);
+/* Named, and un-ignored in .gitignore, so a parent folder's ignore rules cannot hide the code. */
+@source "./**/*.{ts,tsx}";
+@import "tw-animate-css";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/geist-mono";
+
+@custom-variant dark (&:is(.dark *));
+
+/* WorkIt's palette (frontend/src/shared-ui/tokens.css): neutral greys, violet for actions only.
+   The four result colours are the lab's own, and each always comes with an icon. */
+:root {
+  --radius: 0.4rem;
+  --background: #ffffff;
+  --foreground: #121a28;
+  --card: #ffffff;
+  --card-foreground: #121a28;
+  --popover: #ffffff;
+  --popover-foreground: #121a28;
+  --primary: #6d3fd8;
+  --primary-foreground: #ffffff;
+  --secondary: #f1f1f2;
+  --secondary-foreground: #121a28;
+  --muted: #f6f6f7;
+  --muted-foreground: #596273;
+  --accent: #efeff1;
+  --accent-foreground: #121a28;
+  --destructive: #b3261e;
+  --border: #e4e4e7;
+  --input: #cfcfd4;
+  --ring: #6d3fd8;
+  --brand-ink: #5b30c0;
+  --brand-tint: #efeaff;
+  --good: #1c7a47;
+  --bad: #b3261e;
+  --bad-tint: #fdf0ee;
+  --miss: #8a5a00;
+  --miss-tint: #fdf6e3;
+  --extra: #1a5fb4;
+  --extra-tint: #edf4fd;
+  --mark: #ffe48a;
+  --hatch: #ececef;
+}
+.dark {
+  color-scheme: dark;
+  --background: #131417;
+  --foreground: #e6e7ea;
+  --card: #191b1f;
+  --card-foreground: #e6e7ea;
+  --popover: #1e2025;
+  --popover-foreground: #e6e7ea;
+  --primary: #7b50e2;
+  --primary-foreground: #ffffff;
+  --secondary: #25272d;
+  --secondary-foreground: #e6e7ea;
+  --muted: #1a1c20;
+  --muted-foreground: #9da3af;
+  --accent: #282a31;
+  --accent-foreground: #f1f2f4;
+  --destructive: #f2877d;
+  --border: #2a2c33;
+  --input: #43464f;
+  --ring: #a585f5;
+  --brand-ink: #b9a0fa;
+  --brand-tint: #2b2342;
+  --good: #66c18c;
+  --bad: #f5958b;
+  --bad-tint: #35201f;
+  --miss: #e0b252;
+  --miss-tint: #2f2818;
+  --extra: #82b4f5;
+  --extra-tint: #1b2738;
+  --mark: #6b5510;
+  --hatch: #23252a;
+}
+
+@theme inline {
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-tint: var(--brand-tint);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+  --color-bad-tint: var(--bad-tint);
+  --color-miss: var(--miss);
+  --color-miss-tint: var(--miss-tint);
+  --color-extra: var(--extra);
+  --color-extra-tint: var(--extra-tint);
+  --color-mark: var(--mark);
+}
+@theme {
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.1rem;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.2rem;
+  --text-meta: 0.6875rem;
+  --text-meta--line-height: 1rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-background text-foreground text-sm;
+    font-feature-settings: "cv05", "ss03";
+  }
+  button:not(:disabled),
+  [role="button"] {
+    cursor: pointer;
+  }
+  mark {
+    background: var(--mark);
+    color: inherit;
+    border-radius: 2px;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--primary) 26%, transparent);
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--input) transparent;
+  }
+}
+@utility hatch {
+  background-image: repeating-linear-gradient(135deg, var(--hatch) 0 1px, transparent 1px 7px);
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
